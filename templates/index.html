@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Penerjemah Bahasa Jawa - Indonesia</title>
+    <style>
+      body { font-family: Arial, sans-serif; background: #f7f7f7; margin: 0; padding: 0; }
+      .container { max-width: 900px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
+      h1, h2 { color: #333; }
+      .form-group { margin-bottom: 1rem; }
+      label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+      input[type="text"], select { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
+      button { padding: 0.85rem 1.5rem; border: none; border-radius: 8px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+      .result, .error { margin-top: 1rem; padding: 1rem; border-radius: 8px; }
+      .result { background: #ecfdf5; color: #166534; }
+      .error { background: #fee2e2; color: #991b1b; }
+      table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+      th, td { border: 1px solid #e5e7eb; padding: 0.75rem; text-align: left; }
+      th { background: #f3f4f6; }
+      .footer { margin-top: 2rem; font-size: 0.9rem; color: #555; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Penerjemah Bahasa Jawa - Indonesia</h1>
+      <p>Masukkan kata atau frase sehari-hari untuk menerjemahkan dari Bahasa Indonesia ke Bahasa Jawa atau sebaliknya.</p>
+      <form method="post">
+        <div class="form-group">
+          <label for="query">Kata / Frase</label>
+          <input id="query" name="query" type="text" value="{{ query }}" placeholder="Contoh: rumah" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="direction">Arah Terjemahan</label>
+          <select id="direction" name="direction">
+            <option value="id_to_jv" {% if direction == 'id_to_jv' %}selected{% endif %}>Indonesia → Jawa</option>
+            <option value="jv_to_id" {% if direction == 'jv_to_id' %}selected{% endif %}>Jawa → Indonesia</option>
+          </select>
+        </div>
+        <button type="submit">Terjemahkan</button>
+      </form>
+
+      {% if result %}
+        <div class="result">
+          <strong>Hasil:</strong> {{ result }}
+        </div>
+      {% endif %}
+      {% if error %}
+        <div class="error">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <h2>Daftar Kosakata (150 kata)</h2>
+      <p>Daftar kata berikut tersedia dalam penerjemah.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Indonesia</th>
+            <th>Jawa</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for indo, jawa in translations.items()|sort %}
+            <tr>
+              <td>{{ indo }}</td>
+              <td>{{ jawa }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="footer">
+        <p>Proyek web sederhana Python + Flask untuk penerjemah Bahasa Jawa dan Bahasa Indonesia.</p>
+      </div>
+    </div>
+  </body>
+</html>

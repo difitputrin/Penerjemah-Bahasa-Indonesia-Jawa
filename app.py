@@ -1,0 +1,192 @@
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+TRANSLATIONS = {
+    "saya": "aku",
+    "kamu": "kowe",
+    "dia": "deweke",
+    "kalian": "kowe kabeh",
+    "mereka": "deweke kabeh",
+    "ini": "iki",
+    "itu": "kuwi",
+    "rumah": "omah",
+    "teman": "kanca",
+    "makanan": "panganan",
+    "minum": "ngombe",
+    "makan": "mangan",
+    "air": "banyu",
+    "nasi": "sega",
+    "buah": "woh",
+    "jalan": "dalan",
+    "sepeda": "pit",
+    "uang": "dhuwit",
+    "waktu": "wektu",
+    "hari": "dina",
+    "malam": "bengi",
+    "pagi": "esuk",
+    "tidur": "turu",
+    "bangun": "tangi",
+    "senang": "seneng",
+    "sedih": "sedhih",
+    "marah": "nesu",
+    "lapar": "luwe",
+    "haus": "ngelangi",
+    "sakit": "lara",
+    "dingin": "adhem",
+    "besar": "gedhe",
+    "kecil": "cilik",
+    "panjang": "dawa",
+    "pendek": "cendhak",
+    "dekat": "cedhak",
+    "jauh": "adoh",
+    "mahal": "larang",
+    "baju": "klambi",
+    "adik": "adhik",
+    "kakak": "kakang",
+    "orang tua": "wong tuwa",
+    "anak perempuan": "anak wadon",
+    "anak laki-laki": "anak lanang",
+    "cinta": "tresna",
+    "suka": "seneng",
+    "tidak": "ora",
+    "tidak tahu": "ora ngerti",
+    "tahu": "ngerti",
+    "melihat": "ndeleng",
+    "mendengar": "krungu",
+    "berbicara": "ngomong",
+    "menulis": "nulis",
+    "membaca": "maca",
+    "berpikir": "mikir",
+    "belajar": "sinau",
+    "bermain": "dolanan",
+    "berjalan": "mlaku",
+    "berlari": "mlayu",
+    "duduk": "lungguh",
+    "berdiri": "ngadeg",
+    "membuka": "mbukak",
+    "menutup": "nutup",
+    "membeli": "tuku",
+    "menjual": "adol",
+    "memasak": "masak",
+    "membersihkan": "resik-resik",
+    "mencuci": "ngumbah",
+    "menyapu": "nyapu",
+    "membawa": "nggawa",
+    "memasukkan": "lebokake",
+    "mengambil": "njupuk",
+    "membantu": "mbantu",
+    "menunggu": "ngenteni",
+    "menanam": "nandur",
+    "menggambar": "nggambar",
+    "beristirahat": "ngaso",
+    "hidup": "urip",
+    "hujan": "udan",
+    "matahari": "srengenge",
+    "bintang": "lintang",
+    "bulan": "rembulan",
+    "awan": "mega",
+    "api": "geni",
+    "tanah": "lemah",
+    "pohon": "wit",
+    "bunga": "kembang",
+    "rumput": "suket",
+    "telur": "endhog",
+    "garam": "uyah",
+    "minyak": "lenga",
+    "pintu": "lawang",
+    "jendela": "jendhela",
+    "kepala": "sirah",
+    "kaki": "sikil",
+    "mata": "mripat",
+    "telinga": "kuping",
+    "hidung": "irung",
+    "mulut": "cangkem",
+    "rambut": "rambute",
+    "hati": "ati",
+    "rumah makan": "warung",
+    "pasar malam": "pasar malem",
+    "pelajaran": "wulangan",
+    "belanja": "blanja",
+    "lemari": "almari",
+    "senyum": "mesem",
+    "mandi": "adus",
+    "bertanya": "takon",
+    "menjawab": "mangsuli",
+    "berhasil": "kasil",
+    "batu": "watu",
+    "besi": "wesi",
+    "perempuan": "wadon",
+    "suami": "bojo lanang",
+    "istri": "bojo wadon",
+    "saudara": "sedulur",
+    "bahagia": "bingah",
+    "laut": "segara",
+    "hutan": "alas",
+    "leher": "gulu",
+    "perut": "weteng",
+    "jari": "driji",
+    "menerima": "nampa",
+    "memperbaiki": "ndandani",
+    "menyalakan": "nyalakake",
+    "mematikan": "mateni",
+    "mengunci": "ngunci",
+    "mengajar": "mamomong",
+    "mendekat": "mendhak",
+    "berdoa": "ndonga",
+    "bantuan": "pitulungan",
+    "bertemu": "ketemu",
+    "bersih": "resik",
+    "kotor": "reged",
+    "benar": "bener",
+    "keliru": "kliru",
+    "menggunakan": "nganggoni",
+    "menyiapkan": "nyiapake",
+    "memegang": "nyekel",
+    "menaruh": "nyelehake",
+    "mengantar": "nganter",
+    "menjemur": "ngeringake",
+    "menolong": "nulungi",
+    "perjalanan": "lelampahan",
+    "mencari": "nggoleki",
+    "menemukan": "nemokake",
+    "memberi": "maringi",
+    "perlu": "prelu",
+    "sembuh": "waras"
+}
+
+REVERSE_TRANSLATIONS = {value: key for key, value in TRANSLATIONS.items()}
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    query = ""
+    direction = "id_to_jv"
+    result = ""
+    error = ""
+
+    if request.method == "POST":
+        query = request.form.get("query", "").strip().lower()
+        direction = request.form.get("direction", "id_to_jv")
+
+        if not query:
+            error = "Silakan masukkan kata atau frase untuk diterjemahkan."
+        else:
+            if direction == "id_to_jv":
+                result = TRANSLATIONS.get(query)
+            else:
+                result = REVERSE_TRANSLATIONS.get(query)
+
+            if not result:
+                error = "Maaf, kosakata ini tidak tersedia dalam daftar 150 kata sehari-hari."
+
+    return render_template(
+        "index.html",
+        query=query,
+        direction=direction,
+        result=result,
+        error=error,
+        translations=TRANSLATIONS,
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True)
